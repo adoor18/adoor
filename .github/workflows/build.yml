@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q *.zip
+      - run: unzip -qo morph_iptv_v2.zip
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -20,9 +20,18 @@ jobs:
         run: |
           flutter create . --org com.morph --project-name morph_iptv --platforms android
           M=android/app/src/main/AndroidManifest.xml
-          sed -i 's#<application#<uses-permission android:name="android.permission.INTERNET"/>\n    <application android:usesCleartextTraffic="true"#' $M
+          python3 - <<'PY'
+          p='android/app/src/main/AndroidManifest.xml'
+          s=open(p).read()
+          if 'android.permission.INTERNET' not in s:
+              s=s.replace('<application','<uses-permission android:name="android.permission.INTERNET"/>\n    <application',1)
+          if 'usesCleartextTraffic' not in s:
+              s=s.replace('<application','<application android:usesCleartextTraffic="true"',1)
+          open(p,'w').write(s)
+          PY
+          grep -q usesCleartextTraffic $M && grep -q permission.INTERNET $M
           flutter pub get
-          flutter build apk --release
+          flutter build apk --release --target-platform android-arm64
       - uses: actions/upload-artifact@v4
         with:
           name: morph-iptv-apk
