@@ -6,7 +6,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -qo morph_iptv_v2.zip
+      - run: find . -maxdepth 1 -name '*.zip' -print0 | sort -zV | xargs -0 -n1 unzip -qo
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
